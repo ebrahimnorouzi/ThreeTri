@@ -1,21 +1,4 @@
-"""Garmin Connect fetcher — activities (swim/bike/run) AND wellness
-(sleep, HRV, resting HR, Body Battery).
-
-This is the primary data source in the Garmin-only setup: Garmin Connect holds
-both the training activities and the recovery metrics, so one login per athlete
-gets everything.
-
-VERIFIED 2026 approach (python-garminconnect >= 0.3.x, garth removed):
-  * Tokens are minted ONCE locally (scripts/mint_garmin_token.py) and stored as a
-    base64 blob in a per-athlete GitHub Secret.
-  * Here in CI we ONLY resume:  Garmin().login(<base64 blob>)  — no email,
-    no password, no MFA. A fresh credential login from a datacenter IP gets
-    Cloudflare-blocked, so we never attempt one.
-
-This whole module is NON-FATAL: any failure (expired token, Garmin hiccup,
-Cloudflare) is caught and logged, and the pipeline carries on with Strava data
-only. Garmin just enriches the dashboard with readiness; it must never break it.
-"""
+"""Read Garmin running activities and daily recovery for the local dashboard."""
 
 from __future__ import annotations
 
@@ -107,13 +90,13 @@ def fetch_athlete(
         return [], []
     token = os.environ.get(athlete["garmin_secret"], "").strip()
     if not token:
-        print(f"  [garmin] {athlete['id']}: no {athlete['garmin_secret']} secret — skipping")
+        print(f"  [garmin] {athlete['id']}: no {athlete['garmin_secret']} environment variable — skipping")
         return [], []
 
     try:
         g = _login(token)
     except Exception as exc:  # expired token, Cloudflare, etc.
-        print(f"  [garmin] {athlete['id']}: login/resume failed ({type(exc).__name__}: {exc}); "
+        print(f"  [garmin] {athlete['id']}: login/resume failed ({type(exc).__name__}); "
               f"re-mint with scripts/mint_garmin_token.py if this persists")
         return [], []
 
@@ -128,9 +111,9 @@ def fetch_athlete(
                 skipped += 1
             else:
                 activities.append(act)
-        print(f"  [garmin] {athlete['id']}: {len(activities)} activities since {after} (+{skipped} non-tri)")
+        print(f"  [garmin] {athlete['id']}: {len(activities)} activities since {after} (+{skipped} non-running)")
     except Exception as exc:
-        print(f"  [garmin] {athlete['id']}: activities fetch failed ({type(exc).__name__}: {exc})")
+        print(f"  [garmin] {athlete['id']}: activities fetch failed ({type(exc).__name__})")
 
     # --- wellness ---
     wellness: list[DailyWellness] = []

@@ -1,268 +1,125 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ThreeTri — Ebi · Sia · Alborz · Road to Mallorca '26</title>
-  <meta name="description" content="Live training HUD for Ebi, Sia and Alborz — swim, bike and run stats compared head-to-head on the road to the Triathlon Port de Palma de Mallorca, 20 Sep 2026." />
-  <meta name="theme-color" content="#070b12" />
-
-  <!-- Social / link sharing -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="ThreeTri — Road to Mallorca '26" />
-  <meta property="og:description" content="Three athletes. Three sports. One finish line. Live swim/bike/run leaderboard and countdown to race day." />
-  <meta property="og:url" content="https://ebrahimnorouzi.github.io/ThreeTri/" />
-  <meta property="og:image" content="https://ebrahimnorouzi.github.io/ThreeTri/assets/img/og.svg" />
-  <meta name="twitter:card" content="summary_large_image" />
-
-  <!-- favicon: inline SVG, no extra request -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b12'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle'%3E%F0%9F%94%BA%3C/text%3E%3C/svg%3E" />
-
-  <!-- Fonts: Rajdhani (HUD display), Inter (body), JetBrains Mono (telemetry numbers).
-       Fall back gracefully to system fonts if offline. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet for the training map (graceful: site works if it fails to load) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ebi’s Freiburg Marathon training dashboard, 17-week Laufcampus plan and race guide.">
+  <meta name="theme-color" content="#101812">
+  <meta property="og:title" content="Road to Freiburg · Marathon 2027">
+  <meta property="og:description" content="A 17-week Laufcampus training plan and a practical guide to race day in Freiburg.">
+  <meta property="og:image" content="https://ebrahimnorouzi.github.io/ThreeTri/assets/img/og.svg">
+  <title>Road to Freiburg · Marathon 2027</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>
-  <!-- animated telemetry background -->
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow" aria-hidden="true"></div>
-
-  <!-- ====================== TOP BAR ====================== -->
   <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="brand-mark">🔺</span>
-      <span class="brand-name">THREE<b>TRI</b></span>
-    </a>
-    <nav class="topnav" id="athlete-nav" aria-label="Athletes"></nav>
-    <div class="topbar-right">
-      <span id="theme-ind" class="theme-ind" title="Theme follows your local time of day"></span>
-      <a class="ghost-btn" href="qr.html" title="Race-day QR card">◳ QR</a>
-      <span class="updated" id="updated" title="Last data refresh"></span>
-    </div>
+    <a class="brand" href="./"><span aria-hidden="true">F /</span> Road to Freiburg</a>
+    <nav aria-label="Main navigation">
+      <a href="#plan">Training plan</a>
+      <a href="#progress">Progress</a>
+      <a href="#course">Race guide</a>
+      <a href="#coach">Coach</a>
+    </nav>
   </header>
-
   <main>
-    <!-- ====================== HERO + COUNTDOWN ====================== -->
-    <section class="hero" id="hero">
-      <div class="hero-inner">
-        <div class="phase-chip" id="phase-chip">RACE PHASE</div>
-        <h1 class="hero-title">
-          <span class="hero-kicker">THE ROAD TO</span>
-          <span class="hero-race" id="race-short">MALLORCA '26</span>
-        </h1>
-        <p class="hero-sub" id="race-meta">Triathlon · Port de Palma de Mallorca</p>
-
-        <div class="countdown" id="countdown" role="timer" aria-live="off">
-          <div class="cd-block"><span class="cd-num" id="cd-days">––</span><span class="cd-label">days</span></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-block"><span class="cd-num" id="cd-hours">––</span><span class="cd-label">hrs</span></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-block"><span class="cd-num" id="cd-mins">––</span><span class="cd-label">min</span></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-block"><span class="cd-num" id="cd-secs">––</span><span class="cd-label">sec</span></div>
+    <section class="hero" aria-labelledby="race-title">
+      <div>
+        <p class="eyebrow">4 APRIL 2027 · FREIBURG IM BREISGAU</p>
+        <h1 id="race-title">Freiburg<br>Marathon</h1>
+        <p class="intro">Ebi’s 17-week Laufcampus plan, from easy run-walk sessions to race day.</p>
+        <a class="primary" href="#plan">Open training plan <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="race-tile">
+        <p class="eyebrow">THE COURSE</p>
+        <div class="distance">42.195<span> km</span></div>
+        <div class="race-tile-stats"><span>2 laps</span><span>≈ 200 m ascent</span></div>
+        <div class="countdown" aria-label="Countdown to the first marathon wave" role="timer">
+          <div><b id="cd-days">—</b><span>Days</span></div>
+          <div><b id="cd-hours">—</b><span>Hours</span></div>
+          <div><b id="cd-mins">—</b><span>Min</span></div>
+          <div><b id="cd-secs">—</b><span>Sec</span></div>
         </div>
-
-        <a class="hero-link" id="race-link" href="#" target="_blank" rel="noopener">
-          <span id="race-date-line">20 Sep 2026 · Palma, Spain</span> <span class="arrow">↗</span>
-        </a>
+        <p class="small" id="race-timing">Countdown to the first wave · 09:00 Freiburg time</p>
       </div>
     </section>
 
-    <!-- ====================== MILESTONE / RACE-DAY BANNER ====================== -->
-    <section class="banner" id="milestone-banner" hidden></section>
-
-    <!-- ====================== DAILY BRIEFING ====================== -->
-    <section class="block" id="briefing-block">
-      <div class="block-head">
-        <h2>Today's briefing</h2>
-        <p class="block-sub" id="briefing-date"></p>
+    <section id="plan" class="section" aria-labelledby="plan-title">
+      <div class="section-head">
+        <div><p class="eyebrow">7 DEC 2026 – 4 APR 2027</p><h2 id="plan-title">Training plan</h2></div>
+        <a href="data/freiburg-2027.csv" download>Download the workout calendar ↓</a>
       </div>
-      <div class="briefing-grid">
-        <div class="card brief-quote" id="brief-quote"></div>
-        <div class="card brief-tip" id="brief-tip"></div>
-        <div class="card brief-legend" id="brief-legend"></div>
+      <p class="lede">Three weekly runs, gym and park strength, and scheduled Regeneration. Open a workout to see its steps and effort targets.</p>
+      <div class="plan-controls">
+        <label for="week">Training week</label>
+        <button id="week-prev" type="button" aria-label="Previous week">←</button>
+        <select id="week"></select>
+        <button id="week-next" type="button" aria-label="Next week">→</button>
       </div>
-      <div class="nudge-grid" id="nudge-grid"></div>
-      <div class="media-row" id="media-row"></div>
+      <div id="workouts" class="workouts" aria-live="polite"><p class="small">Loading the training calendar…</p></div>
+      <noscript><p>Enable JavaScript for the interactive plan or download the workout calendar above.</p></noscript>
     </section>
 
-    <!-- ====================== DAILY DIGEST — WHO DID WHAT ====================== -->
-    <section class="block" id="digest-block">
-      <div class="block-head">
-        <h2>Recent moves</h2>
-        <p class="block-sub">Who did what — so we keep tabs on each other. Tap a session for the coach's read.</p>
+    <section id="progress" class="section" aria-labelledby="progress-title">
+      <div class="section-head"><div><p class="eyebrow">TRAINING LOG</p><h2 id="progress-title">Progress</h2></div></div>
+      <div class="stats">
+        <div><span>Sessions completed</span><strong id="completed">—</strong></div>
+        <div><span>Consistency points</span><strong id="points">—</strong></div>
+        <div><span>This week’s running</span><strong id="weekly-distance">—</strong></div>
+        <div><span>Longest run in this build</span><strong id="longest">—</strong></div>
       </div>
-      <div class="timeline" id="timeline"></div>
+      <p class="small">Check off completed sessions in the plan. Each run or strength session earns 10 points. Checkmarks are saved in this browser.</p>
+      <div id="history"><p class="small">Live running history and recovery are available in your local dashboard after a Garmin sync.</p></div>
     </section>
 
-    <!-- ====================== STANDINGS / PODIUM ====================== -->
-    <section class="block" id="standings-block">
-      <div class="block-head">
-        <h2>Overall standings</h2>
-        <p class="block-sub">Ranked by ThreeTri points — distance, climbing, consistency &amp; streaks combined.</p>
+    <section id="course" class="section" aria-labelledby="course-title">
+      <div class="section-head">
+        <div><p class="eyebrow">RACE DAY · SUNDAY, 4 APRIL</p><h2 id="course-title">2027 course guide</h2></div>
+        <a href="https://mein-freiburgmarathon.de/lauf/marathon/">Official course and event details ↗</a>
       </div>
-      <div class="podium" id="podium"></div>
+      <div class="course-grid">
+        <article class="card">
+          <h3>Route and elevation</h3>
+          <p>Two roughly half-marathon laps from Messe Freiburg. The organizer’s course overview passes through Seepark, Dietenbachpark, Weingarten, Haslach, St. Georgen, Wiehre and along the Dreisam before returning through the old town and over the Wiwilibrücke.</p>
+          <p>Expect about <strong>200 m of cumulative ascent</strong> over the full race, with gentle rolling sections and a mix of asphalt, cobblestones and paving. The organizer will publish the exact 2027 alignment separately. Use the official map for final turns, aid stations and elevation details.</p>
+        </article>
+        <article class="card">
+          <h3>Start, cutoffs and access</h3>
+          <dl class="facts">
+            <div><dt>Marathon waves</dt><dd>09:00 and 09:10 local time</dd></div>
+            <div><dt>First-lap cutoff</dt><dd>2:45 · about 7:49/km over a half</dd></div>
+            <div><dt>Finish limit</dt><dd>5:45 · about 8:11/km overall</dd></div>
+            <div><dt>Bib pickup</dt><dd>Messe Freiburg, Hall 3</dd></div>
+          </dl>
+          <p>Bib pickup is scheduled for Friday 15:00–19:00, Saturday 09:00–18:00 and Sunday from 07:30. For public transport, check Freiburg’s service to Messe/Universität or Technische Fakultät.</p>
+          <p>Allow time for aid stops and check the timing rules for your wave. The organizer lists water, bananas and isotonic drink along the route. Use fuel you have practiced with.</p>
+        </article>
+      </div>
+      <p class="small">Course information checked 6 December 2026. Follow the organizer’s final event instructions for your start block and arrival.</p>
     </section>
 
-    <!-- ====================== THIS WEEK HEAD-TO-HEAD ====================== -->
-    <section class="block" id="thisweek-block">
-      <div class="block-head">
-        <h2>This week · head to head</h2>
-        <p class="block-sub">Who's putting in the work right now.</p>
+    <section id="coach" class="section" aria-labelledby="coach-title">
+      <div class="section-head"><div><p class="eyebrow">LAUFCAMPUS</p><h2 id="coach-title">Training guide</h2></div></div>
+      <div class="course-grid">
+        <article class="card">
+          <h3>Easy effort first</h3>
+          <p>SSL is very easy (RPE 2–3), LDL is conversational (3–4), MDL is steady (4–5), and ZDL is controlled (5–6). MRT means sustainable marathon effort (4–5). HMRT, 10RT and 5RT are historical race-pace references.</p>
+          <p>Log how you recover from the 28 January LC1000-inspired reassessment before adding hard work. Benchmark three 15-minute LDL segments on 21 January, 25 February and 25 March.</p>
+        </article>
+        <article class="card">
+          <h3>Progression and recovery</h3>
+          <p>Build from Lauftechnik and relaxed Steigerungsläufe to a Crescendolauf, conditional HIIT and OLALA. Move from 4 × 2 to 4 × 3 minutes of hard running only after normal recovery. Take equal-time easy recoveries.</p>
+          <p>Use the light gym or park variant on cutback weeks and during the taper. Keep the taper dates if a build week needs repeating. Run the peak long workout at easy effort.</p>
+        </article>
+        <article class="card" id="daily-quote" hidden></article>
+        <article class="card" id="daily-video" hidden></article>
       </div>
-      <div class="h2h-grid" id="h2h-grid"></div>
-    </section>
-
-    <!-- ====================== TEAM CHALLENGE ====================== -->
-    <section class="block" id="challenge-block">
-      <div class="challenge card">
-        <div class="challenge-top">
-          <h3 id="challenge-label">Road to Mallorca</h3>
-          <span class="challenge-pct" id="challenge-pct">0%</span>
-        </div>
-        <div class="bar-track big"><div class="bar-fill team" id="challenge-bar"></div></div>
-        <p class="challenge-sub" id="challenge-sub"></p>
-        <div class="contrib-head">Who's pulling the weight</div>
-        <div class="contrib-stack" id="contrib-stack" title="Each athlete's share of the distance done so far"></div>
-        <div class="contrib-legend" id="contrib-legend"></div>
-      </div>
-    </section>
-
-    <!-- ====================== SEASON LEADERBOARDS ====================== -->
-    <section class="block" id="leaderboard-block">
-      <div class="block-head">
-        <h2>Season leaderboard</h2>
-        <div class="tabs" id="lb-tabs" role="tablist"></div>
-      </div>
-      <div class="lb-chart" id="lb-chart"></div>
-    </section>
-
-    <!-- ====================== WEEKLY TRENDS ====================== -->
-    <section class="block" id="trends-block">
-      <div class="block-head">
-        <h2>Weekly volume trend</h2>
-        <div class="tabs" id="trend-tabs" role="tablist"></div>
-      </div>
-      <div class="chart-wrap card">
-        <div id="trend-chart" class="trend-chart"></div>
-        <div class="legend" id="trend-legend"></div>
-        <p class="axis-note">X: week starting · Y: distance (km) · hover for the week's numbers</p>
-      </div>
-    </section>
-
-    <!-- ====================== SPORT SPLIT ====================== -->
-    <section class="block" id="split-block">
-      <div class="block-head">
-        <h2>Discipline split</h2>
-        <p class="block-sub">Where each of us spends the kilometres (swim · bike · run).</p>
-      </div>
-      <div class="split-grid" id="split-grid"></div>
-    </section>
-
-    <!-- ====================== CUMULATIVE TO GOAL ====================== -->
-    <section class="block" id="cumulative-block">
-      <div class="block-head">
-        <h2>Road to 15,000 km</h2>
-        <p class="block-sub">Combined distance stacking up, week by week, toward the team goal.</p>
-      </div>
-      <div class="chart-wrap card">
-        <div id="cumulative-chart" class="trend-chart"></div>
-        <p class="axis-note">X: week · Y: cumulative team km · the dashed line is the goal · hover for detail</p>
-      </div>
-    </section>
-
-    <!-- ====================== WHEN WE TRAIN ====================== -->
-    <section class="block" id="pattern-block">
-      <div class="block-head">
-        <h2>When we train</h2>
-        <p class="block-sub">Team sessions by day of week and time of day.</p>
-      </div>
-      <div class="pattern-grid">
-        <div class="chart-wrap card"><h4 class="mini-title">By day of week</h4><div id="dow-chart"></div></div>
-        <div class="chart-wrap card"><h4 class="mini-title">By time of day</h4><div id="hod-chart"></div></div>
-      </div>
-    </section>
-
-    <!-- ====================== TRAINING MAP ====================== -->
-    <section class="block" id="map-block">
-      <div class="block-head">
-        <h2>Where we train</h2>
-        <p class="block-sub">Session start points (rounded to ~1 km for privacy). Bigger dot = more sessions.</p>
-      </div>
-      <div class="card map-card"><div id="train-map"></div></div>
-    </section>
-
-    <!-- ====================== HIGHLIGHTS ====================== -->
-    <section class="block" id="highlights-block">
-      <div class="block-head"><h2>Highlights</h2><p class="block-sub">The stories in the numbers.</p></div>
-      <div class="highlight-grid" id="highlight-grid"></div>
-    </section>
-
-    <!-- ====================== SCORING EXPLAINER ====================== -->
-    <section class="block" id="scoring-block">
-      <div class="block-head">
-        <h2>How scoring works</h2>
-        <p class="block-sub">Points reward effort across all three sports — not just whoever runs the most.</p>
-      </div>
-      <div class="score-grid">
-        <div class="card score-formula" id="score-formula"></div>
-        <div class="card score-levels" id="score-levels"></div>
-      </div>
-      <h3 class="badges-title">Badges <span id="badges-count"></span></h3>
-      <div class="badge-gallery" id="badge-gallery"></div>
-    </section>
-
-    <!-- ====================== CONSISTENCY CALENDAR ====================== -->
-    <section class="block" id="calendar-block">
-      <div class="block-head">
-        <h2>Consistency</h2>
-        <p class="block-sub">Showing up beats one big day. Each square is a day — the more sessions, the brighter.</p>
-      </div>
-      <div class="consist-people" id="consist-people"></div>
-      <div class="calendar card" id="calendar"></div>
-      <p class="axis-note" id="consist-note"></p>
-    </section>
-
-    <!-- ====================== RECENT FEED ====================== -->
-    <section class="block" id="feed-block">
-      <div class="block-head"><h2>Latest sessions</h2></div>
-      <div class="feed" id="feed"></div>
+      <p><a href="data/freiburg-guide.md">Full training guide and original-method comparison ↓</a></p>
     </section>
   </main>
-
-  <!-- ====================== FOOTER ====================== -->
-  <footer class="footer">
-    <div class="footer-row">
-      <span>ThreeTri · Ebi · Sia · Alborz</span>
-      <span class="socials">
-        <a class="ig-link" href="https://www.instagram.com/ebi.n.94/" target="_blank" rel="noopener" aria-label="Follow on Instagram">
-          <span class="ig-glyph">📸</span> Follow <b>@ebi.n.94</b>
-        </a>
-        <a class="bsky-link" href="https://bsky.app/profile/norouzi-iut.bsky.social" target="_blank" rel="noopener" aria-label="Follow on Bluesky">
-          <span class="ig-glyph">🦋</span> Bluesky <b>@norouzi-iut</b>
-        </a>
-      </span>
-    </div>
-    <div class="footer-row dim">
-      <span>Built for the <a id="footer-race-link" href="#" target="_blank" rel="noopener">Triathlon Port de Palma de Mallorca</a>.</span>
-      <span id="footer-sources"></span>
-    </div>
-    <div class="footer-row dim">
-      <span>Data via Strava &amp; Garmin · updated nightly · <span id="footer-updated"></span></span>
-    </div>
+  <footer>
+    <a href="qr.html">Race-day QR card</a>
+    <a href="https://bsky.app/profile/norouzi-iut.bsky.social">Bluesky updates ↗</a>
   </footer>
-
-  <!-- error / loading toast -->
-  <div class="toast" id="toast" hidden></div>
-
-  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

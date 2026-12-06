@@ -29,13 +29,13 @@ MAX_PER_RUN = int(os.environ.get("COACH_MAX_PER_RUN", "40"))
 HF_ROUTER = "https://router.huggingface.co/v1/chat/completions"
 
 NOTE_SYSTEM = (
-    "You are an elite endurance triathlon coach giving a quick, sharp read on a single "
+    "You are an marathon running coach giving a quick, sharp read on a single "
     "training session. Use the actual numbers. Output 2 short sentences, under 45 words "
     "total: first an intensity/execution read, then one concrete takeaway. "
     "No preamble, no markdown, no bullet points, no greeting."
 )
 SUMMARY_SYSTEM = (
-    "You are a supportive but honest triathlon coach. Given an athlete's week of training, "
+    "You are a supportive but honest marathon running coach. Given an athlete's week of training, "
     "write 3 short sentences: (1) what stood out this week, (2) one thing to watch or improve, "
     "(3) one specific focus for next week tied to their goal race. Use their numbers. "
     "No markdown, no lists, no preamble."
@@ -93,14 +93,8 @@ def _activity_line(a: Activity) -> str:
     hr = f"{round(a.avg_hr)} bpm avg" if a.avg_hr else "no HR"
     pace = ""
     if a.distance_km > 0 and a.moving_s > 0:
-        if a.sport == "run":
-            spk = a.moving_s / a.distance_km
-            pace = f", pace {int(spk // 60)}:{int(spk % 60):02d}/km"
-        elif a.sport == "bike":
-            pace = f", {a.distance_km / a.moving_h:.1f} km/h"
-        elif a.sport == "swim":
-            s100 = a.moving_s / (a.distance_km * 10)
-            pace = f", {int(s100 // 60)}:{int(s100 % 60):02d}/100m"
+        minutes, seconds = divmod(round(a.moving_s / a.distance_km), 60)
+        pace = f", pace {minutes}:{seconds:02d}/km"
     return f"{sport} \"{a.name}\" {a.distance_km:.1f} km / {a.moving_min:.0f} min{pace}; {hr}; {round(a.elevation_m)} m climb"
 
 

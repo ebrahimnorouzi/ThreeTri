@@ -21,13 +21,11 @@
     <path d="M100 0 V630 M250 0 V630 M400 0 V630 M550 0 V630 M700 0 V630 M850 0 V630 M1000 0 V630 M1150 0 V630"/>
   </g>
   <text x="80" y="150" fill="#8a99ad" font-size="30" font-weight="600" letter-spacing="16">THE ROAD TO</text>
-  <text x="76" y="290" fill="url(#neon)" font-size="150" font-weight="800" letter-spacing="2">MALLORCA '26</text>
-  <text x="80" y="360" fill="#eaf1fb" font-size="34" font-weight="600">Ebi · Sia · Alborz — swim · bike · run, compared live.</text>
-  <text x="80" y="420" fill="#8a99ad" font-size="26">Triathlon Port de Palma de Mallorca · 20 Sep 2026</text>
+  <text x="76" y="290" fill="url(#neon)" font-size="116" font-weight="800" letter-spacing="2">FREIBURG 2027</text>
+  <text x="80" y="360" fill="#eaf1fb" font-size="34" font-weight="600">Ebi’s 17-week Laufcampus marathon plan</text>
+  <text x="80" y="420" fill="#8a99ad" font-size="26">Freiburg im Breisgau · 42.195 km · 4 April 2027</text>
   <g transform="translate(80,490)">
     <circle cx="14" cy="0" r="14" fill="#22d3ee"/><text x="38" y="8" fill="#eaf1fb" font-size="28" font-weight="700">Ebi</text>
-    <circle cx="194" cy="0" r="14" fill="#f0398b"/><text x="218" y="8" fill="#eaf1fb" font-size="28" font-weight="700">Sia</text>
-    <circle cx="374" cy="0" r="14" fill="#a3e635"/><text x="398" y="8" fill="#eaf1fb" font-size="28" font-weight="700">Alborz</text>
   </g>
-  <text x="1120" y="560" text-anchor="end" fill="#5b6877" font-size="24" font-weight="700" letter-spacing="6">🔺 THREETRI</text>
+  <text x="1120" y="560" text-anchor="end" fill="#5b6877" font-size="24" font-weight="700" letter-spacing="6">ROAD TO FREIBURG</text>
 </svg>
