@@ -101,8 +101,8 @@ export function renderHistory(data, logs, dayLabel, today) {
     byId("weekly-distance").textContent = thisWeek.length ? `${thisWeek.reduce((sum, run) => sum + run.distance_km, 0).toFixed(2)} km` : "—";
     byId("longest").textContent = measured.length ? `${Math.max(...measured.map((run) => run.distance_km)).toFixed(2)} km` : "—";
     if (runs.length) chart.append(el("p", {}, `${runs.length} runs logged · ${distance.toFixed(2)} km on this device`));
-    chart.append(el("p", { class: "small" }, "Unlock Garmin to see your recorded weekly totals."));
-    vo2.append(el("p", { class: "small" }, "Unlock Garmin to see your available estimates and compare the trend over time."));
+    chart.append(el("p", { class: "small" }, "Configured browsers show weekly totals from Garmin automatically."));
+    vo2.append(el("p", { class: "small" }, "Configured browsers show available Garmin estimates. Compare the trend over time."));
     return;
   }
   byId("weekly-distance").textContent = `${data.this_week.distance_km} km`;
@@ -154,7 +154,7 @@ export function renderAreas(data) {
   const container = byId("training-areas");
   clear(container);
   if (!data) {
-    container.append(el("p", { class: "small" }, "Unlock Garmin to see coarse locations from recorded outdoor sessions."));
+    container.append(el("p", { class: "small" }, "Configured browsers show coarse locations from recorded outdoor sessions."));
     return;
   }
   const areas = data.areas || [];

@@ -82,17 +82,13 @@
       </div>
       <p class="small">Check off completed sessions in the plan. Each run or strength session earns 10 points. Checkmarks and manual workout logs are saved in this browser.</p>
       <div class="card private-card">
-        <div><h3>My Garmin stats</h3><p class="small" id="private-status" aria-live="polite">Unlock to see synced Garmin workouts, recovery and training areas.</p></div>
-        <div class="private-actions">
-          <label class="secondary" id="key-label" for="garmin-key">Unlock Garmin data</label>
-          <input id="garmin-key" class="visually-hidden" type="file" accept=".pem,application/x-pem-file">
-          <button type="button" class="secondary" id="lock-stats" hidden>Lock</button>
-        </div>
+        <div><h3>My Garmin stats</h3><p class="small" id="private-status" aria-live="polite">Synced stats appear automatically on a configured browser.</p></div>
+        <a class="small" id="garmin-setup-link" href="#garmin-device">Set up this browser</a>
       </div>
       <div id="history"></div>
       <div class="course-grid progress-grid">
-        <article class="card" id="weekly-chart"><h3>Weekly running</h3><p class="small">Unlock your Garmin stats to see recorded distance and session totals.</p></article>
-        <article class="card" id="vo2-card"><h3>VO₂ max</h3><p class="small">Unlock your Garmin stats to see available estimates. Use the trend over several weeks to judge progress.</p></article>
+        <article class="card" id="weekly-chart"><h3>Weekly running</h3><p class="small">Recorded distance and session totals appear after device setup.</p></article>
+        <article class="card" id="vo2-card"><h3>VO₂ max</h3><p class="small">Available estimates appear after device setup. Compare them over several weeks.</p></article>
       </div>
     </section>
 
@@ -141,7 +137,7 @@
 
     <section id="training-map" class="section" aria-labelledby="training-map-title">
       <div class="section-head"><div><p class="eyebrow">PRIVATE TRAINING LOG</p><h2 id="training-map-title">Where you train</h2></div></div>
-      <div class="card" id="training-areas"><p class="small">Unlock your Garmin stats to see the areas where you recorded outdoor sessions.</p></div>
+      <div class="card" id="training-areas"><p class="small">Your recorded outdoor training areas appear after device setup.</p></div>
     </section>
 
     <section id="coach" class="section" aria-labelledby="coach-title">
@@ -168,6 +164,16 @@
       </div>
       <p><a href="data/freiburg-guide.md">Full training guide and original-method comparison ↓</a></p>
     </section>
+    <details class="section card device-settings" id="garmin-device">
+      <summary>Garmin device settings</summary>
+      <p class="small">Choose your private Freiburg dashboard key once on this trusted browser. After that, the browser opens the latest Garmin stats automatically.</p>
+      <div class="private-actions">
+        <label class="secondary" id="key-label" for="garmin-key">Choose dashboard key</label>
+        <input id="garmin-key" class="visually-hidden" type="file" accept=".pem,application/x-pem-file">
+        <button type="button" class="secondary" id="lock-stats" hidden>Forget this browser</button>
+      </div>
+      <p class="small" id="device-status" aria-live="polite"></p>
+    </details>
   </main>
   <footer>
     <a href="qr.html">Race-day QR card</a>
