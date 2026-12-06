@@ -41,7 +41,7 @@ export function workoutStats(workout, logs, report, onSave) {
   const synced = (report?.workouts || []).filter(({ date, sport }) => date === workout.date && sport === workout.sport);
   const existing = logs.get(workout.name);
   if (synced.length) {
-    wrap.append(el("p", { class: "small" }, `${report.source || "Garmin"} · ${synced.length} ${synced.length === 1 ? "activity" : "activities"} recorded on this date`),
+    wrap.append(el("p", { class: "small" }, `Garmin · ${synced.length} ${synced.length === 1 ? "activity" : "activities"} recorded on this date`),
       ...synced.map((record) => statsTags(record)));
   }
   if (existing) {
@@ -116,7 +116,7 @@ export function renderHistory(data, logs, dayLabel, today) {
     progress.append(el("p", { class: "small" }, `Recovery on ${dayLabel(data.recovery.date)} · ${text}`));
   }
   if (data.workouts?.length) {
-    progress.append(el("details", { class: "card" }, el("summary", {}, data.source ? "Recent imported workouts" : "Recent Garmin workouts"),
+    progress.append(el("details", { class: "card" }, el("summary", {}, "Recent Garmin workouts"),
       el("ul", { class: "history-list" }, data.workouts.slice(0, 8).map((w) =>
         el("li", {}, `${dayLabel(w.date)} · ${w.sport}`, statsTags(w))))));
   }
@@ -135,7 +135,7 @@ export function renderHistory(data, logs, dayLabel, today) {
       const delta = Number((latest.value - baseline.value).toFixed(1));
       vo2.append(el("p", { class: "small" }, `${delta > 0 ? "+" : ""}${delta} since ${dayLabel(baseline.date)}. Compare several weeks of similar outdoor sessions.`));
     }
-  } else vo2.append(el("p", { class: "small" }, data.source ? "VO₂ max is unavailable in this Activities CSV." : "Garmin did not return a running VO₂ max estimate for this period."));
+  } else vo2.append(el("p", { class: "small" }, "Garmin did not return a running VO₂ max estimate for this period."));
   vo2.append(el("p", { class: "small" }, el("a", { href: "#coach" }, "See your VO₂ max training guide →")));
 }
 

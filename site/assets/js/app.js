@@ -1,6 +1,5 @@
 import { byId, el, clear, startCountdown } from "./util.js";
 import { initPrivate } from "./private.js";
-import { initImport } from "./csv-import.js";
 import { readLogs, renderAreas, renderHistory, workoutStats } from "./stats.js";
 
 const KEY = "freiburg-2027-completed";
@@ -118,8 +117,6 @@ function renderPlan(plan) {
   const completed = readCompleted();
   const logs = readLogs();
   let report = null;
-  let synced = null;
-  let imported = null;
   const all = weeks.flatMap(({ workouts }) => workouts);
   const select = byId("week");
   const prev = byId("week-prev");
@@ -172,20 +169,12 @@ function renderPlan(plan) {
   change();
   draw();
   renderHistory(report, logs, dayLabel, today);
-  function refreshHistory() {
-    report = synced ?? imported;
+  initPrivate((data) => {
+    report = data;
     renderHistory(report, logs, dayLabel, today);
-    renderAreas(synced);
+    renderAreas(report);
     change();
     draw();
-  }
-  initImport((data) => {
-    imported = data;
-    refreshHistory();
-  }, plan.start, today);
-  initPrivate((data) => {
-    synced = data;
-    refreshHistory();
   });
   if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
     json("data/dashboard.local.json").then((local) => {

@@ -41,7 +41,7 @@ jobs:
             echo "::warning::GARMIN_TOKEN_EBI is unavailable."
             exit 1
           fi
-          python -m pip install 'garminconnect==0.3.6' 'cryptography>=44,<51'
+          python -m pip install 'garminconnect==0.3.21' 'cryptography>=44,<51'
           python pipeline/publish_garmin.py
       - name: Preserve the previous encrypted snapshot when refresh is unavailable
         if: github.ref == 'refs/heads/main' && steps.garmin.outcome != 'success'
