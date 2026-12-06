@@ -154,7 +154,7 @@ export function renderAreas(data) {
   const container = byId("training-areas");
   clear(container);
   if (!data) {
-    container.append(el("p", { class: "small" }, "Unlock Garmin to see coarse locations from recorded runs and outdoor strength workouts."));
+    container.append(el("p", { class: "small" }, "Unlock Garmin to see coarse locations from recorded outdoor sessions."));
     return;
   }
   const areas = data.areas || [];
@@ -188,15 +188,15 @@ export function renderAreas(data) {
   ranked.slice().reverse().forEach((a) => {
     c.beginPath();
     c.arc(posX(a.lon), posY(a.lat), 9 + Math.min(a.count, 8) * 2, 0, 2 * Math.PI);
-    c.fillStyle = a.sport === "Run" ? "#185584b0" : "#b76920c0";
+    c.fillStyle = {Run: "#185584b0", Strength: "#b76920c0"}[a.sport] ?? "#2c7d68c0";
     c.fill();
     c.strokeStyle = "#fff";
     c.lineWidth = 3;
     c.stroke();
   });
-  container.append(el("p", {}, "Approximate training areas · Blue: running · Gold: strength"), map,
+  container.append(el("p", {}, "Approximate training areas · Blue: running · Gold: strength · Green: other sports"), map,
     el("p", { class: "small" }, "Grouped into coarse cells. The map shows relative locations and session counts."),
     el("ul", { class: "training-sites" }, ranked.map((a) => el("li", {},
       el("a", { href: `https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lon}#map=12/${a.lat}/${a.lon}`, rel: "noreferrer" },
-        `${nearestCity(a)} · ${a.count} ${a.sport === "Run" ? "run" : "strength session"}${a.count === 1 ? "" : "s"}`)))));
+        `${nearestCity(a)} · ${a.count} ${a.sport === "Run" ? "run" : a.sport.toLowerCase() + " session"}${a.count === 1 ? "" : "s"}`)))));
 }

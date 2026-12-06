@@ -46,13 +46,26 @@ def number(value, lower: float, upper: float) -> float | None:
     return result if lower <= result <= upper else None
 
 
-def activity_stats(record: dict) -> dict | None:
+def activity_sport(record: dict) -> str:
     kind = (record.get("activityType") or {}).get("typeKey", "")
     if sport_for_garmin(kind):
-        sport = "Run"
-    elif kind in {"strength_training", "strength", "calisthenics"}:
-        sport = "Strength"
-    else:
+        return "Run"
+    if kind in {"strength_training", "strength", "calisthenics"}:
+        return "Strength"
+    if any(value in kind for value in ("cycl", "bik", "ride")):
+        return "Cycling"
+    if "swim" in kind:
+        return "Swimming"
+    if "hiking" in kind or kind == "walking":
+        return "Walking and hiking"
+    if "climb" in kind or "boulder" in kind:
+        return "Climbing"
+    return "Other"
+
+
+def activity_stats(record: dict) -> dict | None:
+    sport = activity_sport(record)
+    if sport not in {"Run", "Strength"}:
         return None
     if not record.get("activityId"):
         return None
@@ -76,12 +89,12 @@ def activity_stats(record: dict) -> dict | None:
 def training_areas(records: list[dict]) -> list[dict]:
     counts: Counter = Counter()
     for record in records:
-        stats = activity_stats(record)
+        sport = activity_sport(record)
         lat = number(record.get("startLatitude"), -90, 90)
         lon = number(record.get("startLongitude"), -180, 180)
-        if stats and lat is not None and lon is not None and (lat or lon):
+        if lat is not None and lon is not None and (lat or lon):
             # Two-kilometre grid cells. Exact coordinates and routes are never exported.
-            counts[round(lat * 50) / 50, round(lon * 50) / 50, stats["sport"]] += 1
+            counts[round(lat * 50) / 50, round(lon * 50) / 50, sport] += 1
     return [{"lat": lat, "lon": lon, "sport": sport, "count": count}
             for (lat, lon, sport), count in counts.most_common(100)]
 
