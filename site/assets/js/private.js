@@ -33,68 +33,109 @@ export function initPrivate(onReport) {
   const field = byId("garmin-key");
   const label = byId("key-label");
   const status = byId("private-status");
-  const lock = byId("lock-stats");
+  const deviceStatus = byId("device-status");
+  const settings = byId("garmin-device");
+  const setupLink = byId("garmin-setup-link");
+  const forget = byId("lock-stats");
+  const refreshInterval = 15 * 60 * 1000;
   let attempt = 0;
+  let deviceKey = null;
+  let lastSnapshot = null;
+  let lastCheck = 0;
 
-  async function load(key) {
+  function snapshotMessage() {
+    return `Garmin snapshot · ${new Date(lastSnapshot).toLocaleString()}`;
+  }
+
+  async function load(key, remember = false) {
     const id = ++attempt;
-    status.textContent = "Checking the latest Garmin sync…";
-    lock.hidden = false;
+    lastCheck = Date.now();
+    if (!lastSnapshot) status.textContent = "Checking the latest Garmin sync…";
     try {
       const response = await fetch("data/garmin.enc.json", { cache: "no-cache" });
       if (id !== attempt) return;
-      if (response.status === 404) {
-        status.textContent = "Your key is ready. The first Garmin snapshot is still pending.";
+      if (!response.ok && response.status !== 404) throw new Error("Snapshot is unavailable");
+      const data = response.ok ? await decrypt(await response.json(), key) : null;
+      if (id !== attempt) return;
+
+      let saved = true;
+      if (remember) {
+        try { await keyStore("readwrite", (store) => store.put(key, KEY_ID)); } catch { saved = false; }
+        if (id !== attempt) return;
+      }
+      deviceKey = key;
+      forget.hidden = false;
+      setupLink.hidden = true;
+      label.textContent = "Replace dashboard key";
+      deviceStatus.textContent = saved ? "This browser is set up. Garmin stats will appear automatically."
+        : "Stats are available in this tab. The browser could not save the key.";
+
+      if (!data) {
+        status.textContent = lastSnapshot ? snapshotMessage() : "This browser is ready. The first Garmin snapshot is pending.";
         return;
       }
-      if (!response.ok) throw new Error("Snapshot is unavailable");
-      const data = await decrypt(await response.json(), key);
-      if (id !== attempt) return;
-      onReport(data);
-      status.textContent = `Unlocked on this device · Garmin snapshot ${new Date(data.updated).toLocaleString()}`;
-      label.textContent = "Replace key";
+      if (lastSnapshot !== data.updated) onReport(data);
+      lastSnapshot = data.updated;
+      status.textContent = snapshotMessage();
     } catch {
       if (id !== attempt) return;
-      onReport(null);
-      status.textContent = "Could not unlock the snapshot. Check that you selected your Freiburg dashboard key.";
+      status.textContent = lastSnapshot ? `${snapshotMessage()} · Refresh unavailable` : "Garmin stats could not be loaded.";
+      deviceStatus.textContent = "Check your dashboard key or try again when the sync is available.";
     }
   }
 
+  function refreshIfDue() {
+    if (deviceKey && document.visibilityState === "visible" && Date.now() - lastCheck >= refreshInterval) {
+      load(deviceKey);
+    }
+  }
+
+  if (location.hash === "#garmin-device") settings.open = true;
+  setupLink.addEventListener("click", () => { settings.open = true; });
   field.addEventListener("change", async () => {
     const file = field.files[0];
     field.value = "";
     if (!file) return;
     if (file.size > 20000) {
-      status.textContent = "Select the Freiburg dashboard key (.pem).";
+      deviceStatus.textContent = "Choose the Freiburg dashboard key (.pem).";
       return;
     }
+    const id = ++attempt;
     try {
       const pem = await file.text();
       const encoded = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
       const key = await crypto.subtle.importKey(
         "pkcs8", bytes(encoded), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"],
       );
-      try { await keyStore("readwrite", (store) => store.put(key, KEY_ID)); } catch {}
-      await load(key);
+      if (id === attempt) await load(key, true);
     } catch {
-      status.textContent = "This file is not a compatible Freiburg dashboard key.";
+      if (id === attempt) deviceStatus.textContent = "This file is not a compatible Freiburg dashboard key.";
     }
   });
 
-  lock.addEventListener("click", async () => {
+  forget.addEventListener("click", async () => {
     ++attempt;
+    deviceKey = null;
+    lastSnapshot = null;
     onReport(null);
-    label.textContent = "Unlock Garmin data";
-    lock.hidden = true;
+    label.textContent = "Choose dashboard key";
+    setupLink.hidden = false;
+    forget.hidden = true;
+    status.textContent = "Synced stats appear automatically on a configured browser.";
     try {
       await keyStore("readwrite", (store) => store.delete(KEY_ID));
-      status.textContent = "Garmin stats are locked on this device.";
+      deviceStatus.textContent = "This browser’s saved key was removed.";
     } catch {
-      status.textContent = "Stats are hidden. Clear this site’s browser data to remove the saved key.";
+      deviceStatus.textContent = "Stats are hidden. Clear this site’s browser data to remove the saved key.";
     }
   });
 
   keyStore("readonly", (store) => store.get(KEY_ID)).then((key) => {
-    if (key && !attempt) load(key);
+    if (key && !attempt) {
+      deviceKey = key;
+      load(key);
+    }
   }).catch(() => {});
+  document.addEventListener("visibilitychange", refreshIfDue);
+  window.setInterval(refreshIfDue, refreshInterval);
 }

@@ -160,3 +160,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 36px; }
   .map-card iframe { height: 250px; }
   .route-photo img { max-height: 235px; }
 }
+
+.device-settings { margin-block: 35px 20px; }
+.device-settings summary { cursor: pointer; font-weight: 720; }
+.device-settings .private-actions { margin-top: 12px; flex-wrap: wrap; }
