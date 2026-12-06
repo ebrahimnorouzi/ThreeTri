@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import os
 from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from models import Activity, DailyWellness
 
@@ -25,10 +30,48 @@ def _g(d, *path, default=None):
     return cur if cur is not None else default
 
 
-def _login(token_b64: str):
-    g = Garmin()
-    g.login(token_b64)  # >512-char string is auto-detected as a base64 token blob
-    return g
+class GarminTokenFormatError(ValueError):
+    """The stored value is not a Garmin DI session."""
+
+
+def _token_json(value: str) -> str:
+    """Accept the Garmin export and older copies wrapped in Base64."""
+    cleaned = value.strip().lstrip("\ufeff")
+    try:
+        session = json.loads(cleaned)
+    except ValueError:
+        encoded = "".join(cleaned.split())
+        try:
+            decoded = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
+            session = json.loads(decoded)
+        except (binascii.Error, UnicodeError, ValueError):
+            raise GarminTokenFormatError("Expected Garmin session JSON or its Base64 encoding.") from None
+
+    if not isinstance(session, dict) or not isinstance(session.get("di_token"), str) or not session["di_token"].strip():
+        raise GarminTokenFormatError("The saved token is missing the Garmin DI access token.")
+    fields = ("di_token", "di_refresh_token", "di_client_id")
+    if any(field in session and session[field] is not None and not isinstance(session[field], str) for field in fields):
+        raise GarminTokenFormatError("The saved Garmin session contains invalid token fields.")
+    return json.dumps({field: session.get(field) for field in fields}, separators=(",", ":"))
+
+
+def _login(stored_token: str):
+    session = _token_json(stored_token)
+    if not _HAVE_GARMIN:
+        raise RuntimeError("The Garmin client is unavailable.")
+    garmin = Garmin()
+    # Passing a protected file uses the documented token-store path. Garmin's
+    # login method otherwise guesses whether the argument is a path by length.
+    with TemporaryDirectory(prefix="garmin-session-") as directory:
+        path = Path(directory) / "garmin_tokens.json"
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            file.write(session)
+        garmin.login(str(path))
+        # Keep the refreshed in-memory tokens, and prevent later requests
+        # from persisting a token into this temporary path.
+        garmin.client._tokenstore_path = None
+    return garmin
 
 
 def _body_battery_morning(rows) -> float | None:

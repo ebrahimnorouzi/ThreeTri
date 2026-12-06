@@ -8,17 +8,22 @@ The public deployment includes the training guide, course information and prescr
 
 ## Private Garmin stats on Pages
 
-The Pages workflow can read the existing repository secret `GARMIN_TOKEN_EBI`. It refreshes four times a day and can be dispatched manually with **Refresh the encrypted personal dashboard** enabled. The public website and race guide remain available if a sync fails. If an earlier encrypted snapshot exists, the workflow carries it forward.
+The Pages workflow can read the existing repository secret `GARMIN_TOKEN_EBI`. It refreshes four times a day using Garmin tokens and can be dispatched manually with **Refresh the encrypted personal dashboard** enabled. The public website and race guide remain available if a sync fails. If the run reports an unsupported token format or authentication error, generate a fresh Garmin session with `scripts/mint_garmin_token.py` on your own computer and update `GARMIN_TOKEN_EBI` directly in GitHub Secrets. The compatible package version is pinned in `pipeline/requirements.txt`. If an earlier encrypted snapshot exists, the workflow carries it forward.
 
 Select **Unlock Garmin data** on the dashboard and import the owner's private PEM file once per browser or device. The browser stores a non-exportable decryption key locally and neither uploads the file nor sends decrypted workout details to the server. **Lock** removes that browser’s saved key. Protect the original PEM file and use it only on trusted devices. The repository contains the matching public encryption key.
 
 Activity metrics match the planned workout's date and sport. The dashboard lists each matching recording and labels it as a recording for that date. Manual workout logs are immediately available in the browser. The Garmin sync reads recent history and publishes only coarse two-kilometre location cells with session counts inside the encrypted snapshot. The public Freiburg map uses a fixed city view.
 
-## Import a Garmin Activities CSV while sync is unavailable
+## Renew the GitHub token from your own computer
 
-Use Garmin Connect **Activities → All Activities → Export CSV**, then open **Progress → Import a Garmin Activities CSV** on the Freiburg dashboard. Select the distance and elevation units used for the export. The dashboard reads and stores the imported summaries in that browser. Choosing a newer export replaces the previous copy. **Clear import** removes it.
+On your computer, sign in with GitHub CLI as an account that can manage this repository's secrets. Run the following in a checkout of this repository with Python 3.12 or later.
 
-The imported workouts show time, distance, pace, average heart rate, and ascent when those fields are included in the CSV. Automatic refresh, VO₂ max, wellness, and training locations use the encrypted Garmin sync.
+```bash
+python -m pip install -r pipeline/requirements.txt
+python scripts/mint_garmin_token.py --save-to-github
+```
+
+Enter Garmin credentials and any verification code only in your local terminal. The helper validates the Garmin session and passes the token directly to GitHub CLI through standard input. Running without `--save-to-github` writes an owner-only file if you prefer to set the secret in the GitHub website. Do not copy the token into chat or a commit.
 
 ## Local Garmin running history
 

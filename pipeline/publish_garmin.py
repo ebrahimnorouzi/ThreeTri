@@ -17,7 +17,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from build import SITE_DATA, write_json
 from compute import assemble_dashboard
 from config import ATHLETE, SEASON_START, sport_for_garmin
-from garmin import _login, _one_day
+from garmin import GarminTokenFormatError, _login, _one_day
 from models import Activity
 
 PUBLIC_KEY = Path(__file__).with_name("garmin-dashboard-public.pem")
@@ -145,10 +145,17 @@ def main() -> None:
     if not token:
         raise SystemExit("GARMIN_TOKEN_EBI is unavailable to this workflow.")
     try:
-        report = build_report(_login(token), datetime.now(ZoneInfo("Europe/Berlin")))
+        garmin = _login(token)
+    except GarminTokenFormatError:
+        raise SystemExit("Garmin token sync stopped: unsupported stored token format.") from None
+    except Exception as error:
+        raise SystemExit(f"Garmin token authentication did not complete ({type(error).__name__}).") from None
+
+    try:
+        report = build_report(garmin, datetime.now(ZoneInfo("Europe/Berlin")))
         write_json(SITE_DATA / "garmin.enc.json", encrypt_report(report))
     except Exception as error:
-        raise SystemExit(f"Garmin sync could not complete ({type(error).__name__}).") from None
+        raise SystemExit(f"Garmin data retrieval or encryption did not complete ({type(error).__name__}).") from None
     print("Encrypted Garmin dashboard prepared for Pages.")
 
 

@@ -160,10 +160,3 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 36px; }
   .map-card iframe { height: 250px; }
   .route-photo img { max-height: 235px; }
 }
-
-.csv-card { margin-bottom: 14px; }
-.csv-card summary { cursor: pointer; font-weight: 750; }
-.csv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .75rem; }
-.csv-controls label:first-child { font-size: .85rem; font-weight: 650; }
-.csv-controls select { max-width: 100%; padding: .38em; border: 1px solid #8797aa; border-radius: 5px; background: white; }
-.csv-controls:focus-within label[for="garmin-csv"] { outline-offset: 3px; outline: 2px solid #315f85; }
