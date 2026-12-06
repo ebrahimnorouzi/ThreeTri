@@ -4,7 +4,15 @@
 
 In **Settings → Pages**, use **GitHub Actions** as the source. **Build Freiburg Marathon site** validates the CSV, builds the full plan and deploys the site from `main`. You can also run it from **Actions → Build Freiburg Marathon site → Run workflow**.
 
-The public deployment includes the training guide, course information and prescribed workouts. It does not import Garmin credentials, recovery readings, activity history or the SQLite database. The former deployment committed data to Git history. Moving the database out of the current tree leaves that older history intact.
+The public deployment includes the training guide, course information and prescribed workouts. Only the Garmin job on `main` reads `GARMIN_TOKEN_EBI`. The published website receives an encrypted snapshot and does not receive the token, plaintext stats, or SQLite database. The former deployment committed data to Git history. Moving the database out of the current tree leaves that older history intact.
+
+## Private Garmin stats on Pages
+
+The Pages workflow can read the existing repository secret `GARMIN_TOKEN_EBI`. It refreshes four times a day and can be dispatched manually with **Refresh the encrypted personal dashboard** enabled. The public website and race guide remain available if a sync fails. If an earlier encrypted snapshot exists, the workflow carries it forward.
+
+Select **Unlock Garmin data** on the dashboard and import the owner's private PEM file once per browser or device. The browser stores a non-exportable decryption key locally and neither uploads the file nor sends decrypted workout details to the server. **Lock** removes that browser’s saved key. Protect the original PEM file and use it only on trusted devices. The repository contains the matching public encryption key.
+
+Activity metrics match the planned workout's date and sport. The dashboard lists each matching recording and labels it as a recording for that date. Manual workout logs are immediately available in the browser. The Garmin sync reads recent history and publishes only coarse two-kilometre location cells with session counts inside the encrypted snapshot. The public Freiburg map uses a fixed city view.
 
 ## Local Garmin running history
 

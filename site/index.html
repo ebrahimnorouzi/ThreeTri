@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ebi’s Freiburg Marathon training dashboard, 17-week Laufcampus plan and race guide.">
-  <meta name="theme-color" content="#101812">
+  <meta name="theme-color" content="#101b29">
   <meta property="og:title" content="Road to Freiburg · Marathon 2027">
   <meta property="og:description" content="A 17-week Laufcampus training plan and a practical guide to race day in Freiburg.">
   <meta property="og:image" content="https://ebrahimnorouzi.github.io/ThreeTri/assets/img/og.svg">
@@ -16,6 +16,7 @@
   <header class="topbar">
     <a class="brand" href="./"><span aria-hidden="true">F /</span> Road to Freiburg</a>
     <nav aria-label="Main navigation">
+      <a href="#today">Today</a>
       <a href="#plan">Training plan</a>
       <a href="#progress">Progress</a>
       <a href="#course">Race guide</a>
@@ -27,8 +28,8 @@
       <div>
         <p class="eyebrow">4 APRIL 2027 · FREIBURG IM BREISGAU</p>
         <h1 id="race-title">Freiburg<br>Marathon</h1>
-        <p class="intro">Ebi’s 17-week Laufcampus plan, from easy run-walk sessions to race day.</p>
-        <a class="primary" href="#plan">Open training plan <span aria-hidden="true">↓</span></a>
+        <p class="intro">Ebi’s daily running dashboard for the road to 42.195 km.</p>
+        <a class="primary" href="#today">See today’s training <span aria-hidden="true">↓</span></a>
       </div>
       <div class="race-tile">
         <p class="eyebrow">THE COURSE</p>
@@ -41,6 +42,17 @@
           <div><b id="cd-secs">—</b><span>Sec</span></div>
         </div>
         <p class="small" id="race-timing">Countdown to the first wave · 09:00 Freiburg time</p>
+      </div>
+    </section>
+
+    <section id="today" class="section today-section" aria-labelledby="today-title">
+      <div class="section-head">
+        <div><p class="eyebrow" id="today-date"></p><h2 id="today-title">Today, Ebi</h2></div>
+        <span class="phase-pill" id="today-phase">Freiburg 2027</span>
+      </div>
+      <div class="today-grid">
+        <article class="card today-main" id="today-workout" aria-live="polite"><p class="small">Loading today’s training…</p></article>
+        <article class="card today-coach" id="today-coach"><h3>Coach’s note</h3><p>Keep an easy session easy enough to talk comfortably.</p></article>
       </div>
     </section>
 
@@ -68,14 +80,43 @@
         <div><span>This week’s running</span><strong id="weekly-distance">—</strong></div>
         <div><span>Longest run in this build</span><strong id="longest">—</strong></div>
       </div>
-      <p class="small">Check off completed sessions in the plan. Each run or strength session earns 10 points. Checkmarks are saved in this browser.</p>
-      <div id="history"><p class="small">Live running history and recovery are available in your local dashboard after a Garmin sync.</p></div>
+      <p class="small">Check off completed sessions in the plan. Each run or strength session earns 10 points. Checkmarks and manual workout logs are saved in this browser.</p>
+      <div class="card private-card">
+        <div><h3>My Garmin stats</h3><p class="small" id="private-status" aria-live="polite">Unlock to see synced Garmin workouts, recovery and training areas.</p></div>
+        <div class="private-actions">
+          <label class="secondary" id="key-label" for="garmin-key">Unlock Garmin data</label>
+          <input id="garmin-key" class="visually-hidden" type="file" accept=".pem,application/x-pem-file">
+          <button type="button" class="secondary" id="lock-stats" hidden>Lock</button>
+        </div>
+      </div>
+      <div id="history"></div>
+      <div class="course-grid progress-grid">
+        <article class="card" id="weekly-chart"><h3>Weekly running</h3><p class="small">Unlock your Garmin stats to see recorded distance and session totals.</p></article>
+        <article class="card" id="vo2-card"><h3>VO₂ max</h3><p class="small">Unlock your Garmin stats to see available estimates. Use the trend over several weeks to judge progress.</p></article>
+      </div>
     </section>
 
     <section id="course" class="section" aria-labelledby="course-title">
       <div class="section-head">
         <div><p class="eyebrow">RACE DAY · SUNDAY, 4 APRIL</p><h2 id="course-title">2027 course guide</h2></div>
         <a href="https://mein-freiburgmarathon.de/lauf/marathon/">Official course and event details ↗</a>
+      </div>
+      <div class="course-feature">
+        <article class="card map-card">
+          <h3>Freiburg at a glance</h3>
+          <iframe title="OpenStreetMap of Freiburg and Messe Freiburg" loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=7.788%2C47.971%2C7.893%2C48.041&amp;layer=mapnik&amp;marker=48.0148%2C7.8377"></iframe>
+          <p class="small">Marker shows the Messe Freiburg area. The city map provides orientation while the organizer finalizes the 2027 alignment.</p>
+          <div class="map-links">
+            <a href="https://www.openstreetmap.org/?mlat=48.0148&amp;mlon=7.8377#map=16/48.0148/7.8377">Start and finish ↗</a>
+            <a href="https://www.openstreetmap.org/search?query=Seepark%20Freiburg">Seepark ↗</a>
+            <a href="https://www.openstreetmap.org/search?query=Wiwilibr%C3%BCcke%20Freiburg">Wiwilibrücke ↗</a>
+          </div>
+        </article>
+        <figure class="route-photo">
+          <img src="assets/img/dreisam.webp" width="820" height="615" loading="lazy" alt="Path and greenery alongside the Dreisam near Freiburg">
+          <figcaption>Dreisam riverside · <a href="https://commons.wikimedia.org/wiki/File:Cyclepath_alongside_the_River_Dreisam_near_Freiburg_-_geo.hlipp.de_-_19857.jpg">Gregory Smith</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · resized and cropped</figcaption>
+        </figure>
       </div>
       <div class="course-grid">
         <article class="card">
@@ -98,6 +139,11 @@
       <p class="small">Course information checked 6 December 2026. Follow the organizer’s final event instructions for your start block and arrival.</p>
     </section>
 
+    <section id="training-map" class="section" aria-labelledby="training-map-title">
+      <div class="section-head"><div><p class="eyebrow">PRIVATE TRAINING LOG</p><h2 id="training-map-title">Where you train</h2></div></div>
+      <div class="card" id="training-areas"><p class="small">Unlock your Garmin stats to see the areas where you recorded runs or outdoor strength sessions.</p></div>
+    </section>
+
     <section id="coach" class="section" aria-labelledby="coach-title">
       <div class="section-head"><div><p class="eyebrow">LAUFCAMPUS</p><h2 id="coach-title">Training guide</h2></div></div>
       <div class="course-grid">
@@ -111,6 +157,12 @@
           <p>Build from Lauftechnik and relaxed Steigerungsläufe to a Crescendolauf, conditional HIIT and OLALA. Move from 4 × 2 to 4 × 3 minutes of hard running only after normal recovery. Take equal-time easy recoveries.</p>
           <p>Use the light gym or park variant on cutback weeks and during the taper. Keep the taper dates if a build week needs repeating. Run the peak long workout at easy effort.</p>
         </article>
+        <article class="card vo2-guide">
+          <h3>Build your VO₂ max</h3>
+          <p>Use consistent SSL and LDL runs to build the base. Compare the three 15-minute LDL benchmarks at similar effort and conditions. Over time, look for a quicker pace at similar heart rate or a lower heart rate at a similar pace.</p>
+          <p>After the readiness check, use 4 × 2 minutes at RPE 7–8 with equal easy recovery. Progress to 4 × 3 minutes only after you’ve recovered normally from the first session. Use pace and heart rate as context for your effort.</p>
+          <p><a href="https://www8.garmin.com/manuals/webhelp/GUID-2492EDA1-1182-400B-8F43-D8B3211E4F3C/EN-US/GUID-015C6746-435D-48E0-8ED8-CA2C81684E38.html">How the Forerunner 745 estimates VO₂ max ↗</a></p>
+        </article>
         <article class="card" id="daily-quote" hidden></article>
         <article class="card" id="daily-video" hidden></article>
       </div>
@@ -119,6 +171,8 @@
   </main>
   <footer>
     <a href="qr.html">Race-day QR card</a>
+    <a href="https://github.com/ebrahimnorouzi/ThreeTri/actions/workflows/update.yml">Garmin sync status ↗</a>
+    <span>Hero photo: <a href="https://commons.wikimedia.org/wiki/File:Freiburg_im_Breisgau_Blick_vom_Schlossberg_aufs_M%C3%BCnster_1.jpg">Zairon</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · resized and cropped</span>
     <a href="https://bsky.app/profile/norouzi-iut.bsky.social">Bluesky updates ↗</a>
   </footer>
 </body>
