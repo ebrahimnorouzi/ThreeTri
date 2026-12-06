@@ -4,7 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 5,11,17,21 * * *"
   workflow_dispatch:
+    inputs:
+      sync_garmin:
+        description: Refresh the encrypted personal dashboard
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -23,6 +30,27 @@ jobs:
           python-version: "3.12"
       - name: Validate and build the training plan
         run: python pipeline/build.py
+      - name: Refresh the encrypted Garmin snapshot
+        id: garmin
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.sync_garmin)
+        continue-on-error: true
+        env:
+          GARMIN_TOKEN_EBI: ${{ secrets.GARMIN_TOKEN_EBI }}
+        run: |
+          if [ -z "$GARMIN_TOKEN_EBI" ]; then
+            echo "::warning::GARMIN_TOKEN_EBI is unavailable."
+            exit 1
+          fi
+          python -m pip install 'garminconnect==0.3.6' 'cryptography>=44,<51'
+          python pipeline/publish_garmin.py
+      - name: Preserve the previous encrypted snapshot when refresh is unavailable
+        if: github.ref == 'refs/heads/main' && steps.garmin.outcome != 'success'
+        run: |
+          if curl --fail --silent --location --max-time 15 --max-filesize 10000000 \
+            https://ebrahimnorouzi.github.io/ThreeTri/data/garmin.enc.json --output "$RUNNER_TEMP/garmin.enc.json"; then
+            python -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p.get("version")==1 and all(isinstance(p.get(k),str) for k in ("key","nonce","data"))' "$RUNNER_TEMP/garmin.enc.json"
+            cp "$RUNNER_TEMP/garmin.enc.json" site/data/garmin.enc.json
+          fi
       - name: Package the public site
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3

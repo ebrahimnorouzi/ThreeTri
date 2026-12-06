@@ -245,3 +245,4 @@ garmin_token*.txt
 /site/data/dashboard.local.json
 /site/data/plan.json
 /site/data/freiburg-2027.csv
+/site/data/garmin.enc.json
