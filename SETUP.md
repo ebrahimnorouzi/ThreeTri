@@ -14,6 +14,12 @@ Select **Unlock Garmin data** on the dashboard and import the owner's private PE
 
 Activity metrics match the planned workout's date and sport. The dashboard lists each matching recording and labels it as a recording for that date. Manual workout logs are immediately available in the browser. The Garmin sync reads recent history and publishes only coarse two-kilometre location cells with session counts inside the encrypted snapshot. The public Freiburg map uses a fixed city view.
 
+## Import a Garmin Activities CSV while sync is unavailable
+
+Use Garmin Connect **Activities → All Activities → Export CSV**, then open **Progress → Import a Garmin Activities CSV** on the Freiburg dashboard. Select the distance and elevation units used for the export. The dashboard reads and stores the imported summaries in that browser. Choosing a newer export replaces the previous copy. **Clear import** removes it.
+
+The imported workouts show time, distance, pace, average heart rate, and ascent when those fields are included in the CSV. Automatic refresh, VO₂ max, wellness, and training locations use the encrypted Garmin sync.
+
 ## Local Garmin running history
 
 Use a local Python 3.12 environment. The existing `GARMIN_TOKEN_EBI` configuration key is still supported. Set it in your local shell using a trusted local token store or follow the minting script’s interactive prompts.

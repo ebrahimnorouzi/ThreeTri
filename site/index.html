@@ -89,6 +89,19 @@
           <button type="button" class="secondary" id="lock-stats" hidden>Lock</button>
         </div>
       </div>
+      <details class="card csv-card">
+        <summary>Import a Garmin Activities CSV</summary>
+        <p class="small">In Garmin Connect, open Activities → All Activities → Export CSV. Choose the CSV units before importing. The dashboard reads and stores the import in this browser.</p>
+        <div class="csv-controls">
+          <label for="csv-units">Export units</label>
+          <select id="csv-units"><option value="metric">Kilometres and metres</option><option value="imperial">Miles and feet</option></select>
+          <label class="secondary" for="garmin-csv">Choose Activities CSV</label>
+          <input id="garmin-csv" class="visually-hidden" type="file" accept=".csv,text/csv">
+          <button type="button" class="secondary" id="clear-csv" hidden>Clear import</button>
+        </div>
+        <p class="small" id="csv-status" aria-live="polite">An Activities CSV provides workout summaries. VO₂ max, recovery readings and mapped locations use the Garmin sync.</p>
+        <p class="small"><a href="https://support.garmin.com/in-ID/?faq=W1TvTPW8JZ6LfJSfK512Q8">Garmin export instructions ↗</a></p>
+      </details>
       <div id="history"></div>
       <div class="course-grid progress-grid">
         <article class="card" id="weekly-chart"><h3>Weekly running</h3><p class="small">Unlock your Garmin stats to see recorded distance and session totals.</p></article>
