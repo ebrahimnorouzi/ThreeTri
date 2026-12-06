@@ -238,3 +238,10 @@ strava_tokens.json
 garmin_token*.txt
 .garminconnect/
 .env
+
+# Personal running and recovery data
+/data/*.db
+/data/*.db-*
+/site/data/dashboard.local.json
+/site/data/plan.json
+/site/data/freiburg-2027.csv

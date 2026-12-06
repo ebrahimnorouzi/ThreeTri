@@ -1,57 +1,37 @@
-name: Social & notifications
-
-# Posts varied ThreeTri updates to Bluesky / Discord / Telegram through the day,
-# and emails a daily coach digest. Reads the committed dashboard.json + content.json
-# (it does NOT run the data pipeline). Every channel is opt-in: a run with no
-# matching secrets simply does nothing. Safe to leave enabled.
+name: Freiburg Marathon · Bluesky
 
 on:
   schedule:
-    # Posts — a different kind each slot (see posts.HOUR_ROTATION). UTC. ~13/day.
-    - cron: "0 4,6,7,8,10,11,12,14,15,16,18,19,21 * * *"
-    # Daily coach-digest email.
-    - cron: "30 5 * * *"
+    - cron: "11 8 * * *"
   workflow_dispatch:
     inputs:
-      mode:
-        description: "post or email"
-        default: "post"
-      kind:
-        description: "post kind (auto/quote/recap/tip/leaderboard/legend/song/video/challenge/countdown/streak)"
-        default: "auto"
+      publish:
+        type: boolean
+        description: Publish to Bluesky (unchecked previews the post)
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: "social"
+  group: freiburg-bluesky
   cancel-in-progress: false
 
 jobs:
-  broadcast:
+  post:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
-
-      - name: Daily email digest
-        if: ${{ github.event.schedule == '30 5 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'email') }}
-        env:
-          EMAIL_USER: ${{ secrets.EMAIL_USER }}
-          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}
-          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-        run: python pipeline/social.py --email
-
-      - name: Post update
-        if: ${{ github.event.schedule != '30 5 * * *' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'email') }}
+      - run: pip install 'requests>=2.31,<3'
+      - name: Publish public marathon content
+        if: github.event_name == 'schedule' || inputs.publish
+        run: python pipeline/social.py --publish
         env:
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python pipeline/social.py --kind "${{ github.event.inputs.kind || 'auto' }}"
+      - name: Preview marathon content
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        run: python pipeline/social.py

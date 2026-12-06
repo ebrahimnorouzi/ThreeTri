@@ -1,13 +1,4 @@
-"""SQLite store — the durable history that lives in the repo.
-
-The nightly job merges newly fetched activities/wellness into this DB (committed
-back to the repo for a full season of history), then `compute.py` reads it all
-back to rebuild the dashboard. The same DB is what the MCP server queries for
-"Ask Your Own Data" coaching.
-
-Idempotent: activities upsert on (source, activity_id); wellness upserts on
-(athlete_id, date). Re-running the pipeline never duplicates rows.
-"""
+"""Local SQLite history. Activity and wellness upserts are idempotent."""
 
 from __future__ import annotations
 
